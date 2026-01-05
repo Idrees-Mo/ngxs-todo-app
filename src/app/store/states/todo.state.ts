@@ -9,19 +9,31 @@
  * 3. @Action decorators - Handle actions to modify state
  * 4. StateContext - API for reading and modifying state
  * 5. Immutability - State is never mutated directly, always replaced
+ * 6. Lifecycle hooks - ngxsOnInit, ngxsAfterBootstrap
  *
  * Flow:
  * Component → dispatch(Action) → @Action handler → setState/patchState → Selectors update → UI updates
  */
 
-import { State, Action, StateContext, Selector, createSelector } from '@ngxs/store';
+import {
+  State,
+  Action,
+  StateContext,
+  Selector,
+  createSelector,
+  NgxsOnInit,
+  NgxsAfterBootstrap,
+  Store,
+} from '@ngxs/store';
 import { Injectable, inject } from '@angular/core';
-import { patch, updateItem, removeItem, append } from '@ngxs/store/operators';
+import { patch, updateItem, removeItem, append, insertItem, iif } from '@ngxs/store/operators';
 import { TodoService } from '../../services/todo.service';
-import { tap, catchError } from 'rxjs/operators';
+import { NotificationService } from '../../services/notification.service';
+import { tap, catchError, debounceTime } from 'rxjs/operators';
 import { of } from 'rxjs';
 import * as TodoActions from '../actions/todo.actions';
 import { TodoStateModel, Todo, TodoPriority, TodoCategory } from '../../models/todo.model';
+import { SaveSnapshot } from './undo-redo.state';
 
 /**
  * @State Decorator
@@ -39,9 +51,41 @@ import { TodoStateModel, Todo, TodoPriority, TodoCategory } from '../../models/t
   },
 })
 @Injectable()
-export class TodoState {
+export class TodoState implements NgxsOnInit, NgxsAfterBootstrap {
   // Dependency Injection - Modern Angular approach
   private todoService = inject(TodoService);
+  private notificationService = inject(NotificationService);
+  private store = inject(Store);
+
+  /**
+   * LIFECYCLE HOOKS
+   *
+   * NgXS provides lifecycle hooks for state initialization:
+   * - ngxsOnInit: Called when state is initialized (before any actions)
+   * - ngxsAfterBootstrap: Called after app bootstrap completes
+   */
+
+  /**
+   * ngxsOnInit - Initialize state on app startup
+   * Perfect for loading initial data
+   */
+  ngxsOnInit(ctx: StateContext<TodoStateModel>) {
+    console.log('TodoState initialized');
+
+    // Load todos from service on init
+    ctx.dispatch(new TodoActions.LoadTodos());
+  }
+
+  /**
+   * ngxsAfterBootstrap - Called after Angular bootstrap
+   * Use for operations that need the full app to be ready
+   */
+  ngxsAfterBootstrap(ctx: StateContext<TodoStateModel>) {
+    console.log('App bootstrapped, TodoState ready');
+
+    // Could set up listeners, subscriptions, etc.
+    // Example: Subscribe to real-time updates
+  }
 
   /**
    * SELECTORS - Read State
@@ -113,6 +157,159 @@ export class TodoState {
   static getTodosByPriority(priority: TodoPriority) {
     return createSelector([TodoState], (state: TodoStateModel) => {
       return state.todos.filter((todo) => todo.priority === priority);
+    });
+  }
+
+  /**
+   * ADVANCED COMPUTED SELECTORS
+   *
+   * These demonstrate memoized computed properties
+   */
+
+  /**
+   * Get completed todos count
+   */
+  @Selector()
+  static getCompletedCount(state: TodoStateModel): number {
+    return state.todos.filter((t) => t.completed).length;
+  }
+
+  /**
+   * Get pending todos count
+   */
+  @Selector()
+  static getPendingCount(state: TodoStateModel): number {
+    return state.todos.filter((t) => !t.completed).length;
+  }
+
+  /**
+   * Get total todos count
+   */
+  @Selector()
+  static getTotalCount(state: TodoStateModel): number {
+    return state.todos.length;
+  }
+
+  /**
+   * Get completion percentage
+   */
+  @Selector()
+  static getCompletionPercentage(state: TodoStateModel): number {
+    if (state.todos.length === 0) return 0;
+    const completed = state.todos.filter((t) => t.completed).length;
+    return Math.round((completed / state.todos.length) * 100);
+  }
+
+  /**
+   * Get todos grouped by priority
+   */
+  @Selector()
+  static getTodosByPriorityGroups(state: TodoStateModel) {
+    return {
+      urgent: state.todos.filter((t) => t.priority === TodoPriority.URGENT),
+      high: state.todos.filter((t) => t.priority === TodoPriority.HIGH),
+      medium: state.todos.filter((t) => t.priority === TodoPriority.MEDIUM),
+      low: state.todos.filter((t) => t.priority === TodoPriority.LOW),
+    };
+  }
+
+  /**
+   * Get todos grouped by category
+   */
+  @Selector()
+  static getTodosByCategoryGroups(state: TodoStateModel) {
+    const groups: Record<string, Todo[]> = {};
+    state.todos.forEach((todo) => {
+      if (!groups[todo.category]) {
+        groups[todo.category] = [];
+      }
+      groups[todo.category].push(todo);
+    });
+    return groups;
+  }
+
+  /**
+   * Get overdue todos
+   */
+  @Selector()
+  static getOverdueTodos(state: TodoStateModel): Todo[] {
+    const now = new Date();
+    return state.todos.filter((t) => {
+      return !t.completed && t.dueDate && new Date(t.dueDate) < now;
+    });
+  }
+
+  /**
+   * Get todos due today
+   */
+  @Selector()
+  static getTodosDueToday(state: TodoStateModel): Todo[] {
+    const today = new Date().toDateString();
+    return state.todos.filter((t) => {
+      return !t.completed && t.dueDate && new Date(t.dueDate).toDateString() === today;
+    });
+  }
+
+  /**
+   * Get recent todos (created in last 7 days)
+   */
+  @Selector()
+  static getRecentTodos(state: TodoStateModel): Todo[] {
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    return state.todos.filter((t) => new Date(t.createdAt) >= sevenDaysAgo);
+  }
+
+  /**
+   * Get todo statistics
+   */
+  @Selector()
+  static getTodoStats(state: TodoStateModel) {
+    const total = state.todos.length;
+    const completed = state.todos.filter((t) => t.completed).length;
+    const pending = total - completed;
+    const overdue = state.todos.filter(
+      (t) => !t.completed && t.dueDate && new Date(t.dueDate) < new Date()
+    ).length;
+
+    return {
+      total,
+      completed,
+      pending,
+      overdue,
+      completionRate: total > 0 ? Math.round((completed / total) * 100) : 0,
+      categories: Object.keys(TodoCategory).length,
+      priorities: {
+        urgent: state.todos.filter((t) => t.priority === TodoPriority.URGENT).length,
+        high: state.todos.filter((t) => t.priority === TodoPriority.HIGH).length,
+        medium: state.todos.filter((t) => t.priority === TodoPriority.MEDIUM).length,
+        low: state.todos.filter((t) => t.priority === TodoPriority.LOW).length,
+      },
+    };
+  }
+
+  /**
+   * Find todo by ID - Dynamic selector factory
+   */
+  static getTodoById(id: string) {
+    return createSelector([TodoState], (state: TodoStateModel): Todo | undefined => {
+      return state.todos.find((t) => t.id === id);
+    });
+  }
+
+  /**
+   * Search todos - Dynamic selector with search term
+   */
+  static searchTodos(searchTerm: string) {
+    return createSelector([TodoState], (state: TodoStateModel): Todo[] => {
+      if (!searchTerm) return state.todos;
+      const term = searchTerm.toLowerCase();
+      return state.todos.filter(
+        (t) =>
+          t.title.toLowerCase().includes(term) ||
+          t.description?.toLowerCase().includes(term) ||
+          t.tags.some((tag) => tag.toLowerCase().includes(term))
+      );
     });
   }
 
@@ -246,6 +443,8 @@ export class TodoState {
         })
       );
     }
+
+    return undefined;
   }
 
   /**
@@ -400,6 +599,239 @@ export class TodoState {
     ctx.patchState({
       todos,
       lastUpdated: new Date(),
+    });
+  }
+
+  /**
+   * ADVANCED ACTION HANDLERS
+   */
+
+  /**
+   * ResetTodoState Handler - Reset to initial state
+   * Demonstrates state reset pattern
+   */
+  @Action(TodoActions.ResetTodoState)
+  resetState(ctx: StateContext<TodoStateModel>) {
+    ctx.setState({
+      todos: [],
+      selectedTodo: null,
+      loading: false,
+      error: null,
+      lastUpdated: null,
+    });
+
+    this.notificationService.info('Todo state has been reset');
+  }
+
+  /**
+   * BatchUpdateTodos Handler - Update multiple todos
+   * Demonstrates batch operations
+   */
+  @Action(TodoActions.BatchUpdateTodos)
+  batchUpdate(ctx: StateContext<TodoStateModel>, action: TodoActions.BatchUpdateTodos) {
+    const state = ctx.getState();
+    let todos = [...state.todos];
+
+    // Apply all updates
+    action.payload.forEach((update) => {
+      const index = todos.findIndex((t) => t.id === update.id);
+      if (index !== -1) {
+        todos[index] = {
+          ...todos[index],
+          ...update.changes,
+          updatedAt: new Date(),
+        };
+      }
+    });
+
+    ctx.patchState({
+      todos,
+      lastUpdated: new Date(),
+    });
+
+    this.notificationService.success(`Updated ${action.payload.length} todos`);
+  }
+
+  /**
+   * DuplicateTodo Handler - Clone a todo
+   */
+  @Action(TodoActions.DuplicateTodo)
+  duplicateTodo(ctx: StateContext<TodoStateModel>, action: TodoActions.DuplicateTodo) {
+    const state = ctx.getState();
+    const original = state.todos.find((t) => t.id === action.payload);
+
+    if (!original) {
+      return ctx.dispatch(new TodoActions.LoadTodosError('Todo not found'));
+    }
+
+    // Create duplicate with new ID
+    const duplicate: Todo = {
+      ...original,
+      id: this.generateId(),
+      title: `${original.title} (Copy)`,
+      completed: false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    ctx.setState(
+      patch({
+        todos: append([duplicate]),
+        lastUpdated: new Date(),
+      })
+    );
+
+    this.notificationService.success('Todo duplicated');
+
+    return this.todoService.createTodo(duplicate).pipe(
+      catchError((error) => {
+        ctx.dispatch(new TodoActions.LoadTodosError(error.message));
+        return of();
+      })
+    );
+  }
+
+  /**
+   * SetTodoPriority Handler - Quick priority update
+   * Demonstrates action with metadata
+   */
+  @Action(TodoActions.SetTodoPriority)
+  setPriority(ctx: StateContext<TodoStateModel>, action: TodoActions.SetTodoPriority) {
+    const state = ctx.getState();
+    const todo = state.todos.find((t) => t.id === action.payload.id);
+
+    if (!todo) return;
+
+    // Save snapshot for undo (using metadata property)
+    if (TodoActions.SetTodoPriority.metadata.undoable) {
+      this.store.dispatch(
+        new SaveSnapshot({
+          stateName: 'todos',
+          snapshot: state,
+        })
+      );
+    }
+
+    return ctx.dispatch(
+      new TodoActions.UpdateTodo({
+        id: action.payload.id,
+        changes: { priority: action.payload.priority },
+      })
+    );
+  }
+
+  /**
+   * SearchTodos Handler - Debounced search
+   * Demonstrates cancellable actions with debouncing
+   *
+   * Note: Use { cancelUncompleted: true } in @Action options for auto-cancellation
+   */
+  @Action(TodoActions.SearchTodos, { cancelUncompleted: true })
+  searchTodos(ctx: StateContext<TodoStateModel>, action: TodoActions.SearchTodos) {
+    ctx.patchState({ loading: true });
+
+    // Simulate async search with debouncing
+    return of(action.payload).pipe(
+      debounceTime(300), // Wait 300ms after last keystroke
+      tap((searchTerm) => {
+        // In real app, this would be an API call
+        console.log('Searching for:', searchTerm);
+        ctx.patchState({ loading: false });
+      })
+    );
+  }
+
+  /**
+   * GetTodoStats Handler - Compute and return stats
+   * Demonstrates action that doesn't modify state but returns data
+   */
+  @Action(TodoActions.GetTodoStats)
+  getStats(ctx: StateContext<TodoStateModel>) {
+    const stats = TodoState.getTodoStats(ctx.getState());
+    this.notificationService.info(
+      `Stats: ${stats.completed}/${stats.total} completed (${stats.completionRate}%)`
+    );
+    return stats;
+  }
+
+  /**
+   * OptimisticUpdateTodo Handler - Optimistic UI pattern
+   *
+   * Flow:
+   * 1. Update UI immediately (optimistic)
+   * 2. Make API call
+   * 3. If API fails, rollback to previous state
+   */
+  @Action(TodoActions.OptimisticUpdateTodo)
+  optimisticUpdate(ctx: StateContext<TodoStateModel>, action: TodoActions.OptimisticUpdateTodo) {
+    const state = ctx.getState();
+    const existingTodo = state.todos.find((t) => t.id === action.payload.id);
+
+    if (!existingTodo) {
+      return ctx.dispatch(new TodoActions.LoadTodosError('Todo not found'));
+    }
+
+    // 1. Update UI immediately (optimistic)
+    const updatedTodo = {
+      ...existingTodo,
+      ...action.payload.changes,
+      updatedAt: new Date(),
+    };
+
+    ctx.setState(
+      patch({
+        todos: updateItem<Todo>((todo) => todo?.id === action.payload.id, updatedTodo),
+        lastUpdated: new Date(),
+      })
+    );
+
+    // 2. Make API call
+    return this.todoService.updateTodo(updatedTodo).pipe(
+      tap(() => {
+        // 3a. Success - dispatch success action
+        ctx.dispatch(new TodoActions.OptimisticUpdateSuccess(updatedTodo));
+        this.notificationService.success('Todo updated');
+      }),
+      catchError((error) => {
+        // 3b. Error - rollback to previous state
+        ctx.setState(
+          patch({
+            todos: updateItem<Todo>((todo) => todo?.id === action.payload.id, existingTodo),
+          })
+        );
+
+        ctx.dispatch(
+          new TodoActions.OptimisticUpdateError({
+            id: action.payload.id,
+            error: error.message,
+            previousState: existingTodo,
+          })
+        );
+
+        this.notificationService.error('Update failed, changes reverted');
+        return of();
+      })
+    );
+  }
+
+  @Action(TodoActions.OptimisticUpdateSuccess)
+  optimisticUpdateSuccess(
+    ctx: StateContext<TodoStateModel>,
+    action: TodoActions.OptimisticUpdateSuccess
+  ) {
+    // Could add additional logic here (analytics, logging, etc.)
+    console.log('Optimistic update confirmed:', action.payload);
+  }
+
+  @Action(TodoActions.OptimisticUpdateError)
+  optimisticUpdateError(
+    ctx: StateContext<TodoStateModel>,
+    action: TodoActions.OptimisticUpdateError
+  ) {
+    // Handle rollback completion
+    console.error('Optimistic update failed:', action.payload.error);
+    ctx.patchState({
+      error: action.payload.error,
     });
   }
 
