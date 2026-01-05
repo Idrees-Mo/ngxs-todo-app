@@ -27,10 +27,10 @@
     <div class="stat-card active">
       <div class="stat-icon">⭕</div>
       <div class="stat-content">
-        <div class="stat-value">{{ stats.active }}</div>
+        <div class="stat-value">{{ stats.categories }}</div>
         <div class="stat-label">Active</div>
         <div class="stat-percentage" *ngIf="stats.total > 0">
-          {{ getPercentage(stats.active, stats.total) }}%
+          {{ getPercentage(stats.categories, stats.total) }}%
         </div>
       </div>
     </div>
@@ -45,10 +45,10 @@
     </div>
 
     <!-- High Priority -->
-    <div class="stat-card priority" *ngIf="stats.highPriority > 0">
+    <div class="stat-card priority" *ngIf="stats.priorities.high">
       <div class="stat-icon">🔴</div>
       <div class="stat-content">
-        <div class="stat-value">{{ stats.highPriority }}</div>
+        <div class="stat-value">{{ stats.priorities.high }}</div>
         <div class="stat-label">High Priority</div>
       </div>
     </div>
