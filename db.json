@@ -10,7 +10,11 @@
       "dueDate": "2026-01-10T00:00:00.000Z",
       "createdAt": "2026-01-01T10:00:00.000Z",
       "updatedAt": "2026-01-01T10:00:00.000Z",
-      "tags": ["learning", "angular", "state-management"]
+      "tags": [
+        "learning",
+        "angular",
+        "state-management"
+      ]
     },
     {
       "id": "2",
@@ -22,7 +26,10 @@
       "dueDate": "2026-01-06T00:00:00.000Z",
       "createdAt": "2026-01-02T14:30:00.000Z",
       "updatedAt": "2026-01-02T14:30:00.000Z",
-      "tags": ["groceries", "weekly"]
+      "tags": [
+        "groceries",
+        "weekly"
+      ]
     },
     {
       "id": "3",
@@ -35,7 +42,10 @@
       "createdAt": "2026-01-03T07:00:00.000Z",
       "updatedAt": "2026-01-05T08:00:00.000Z",
       "completedAt": "2026-01-05T08:00:00.000Z",
-      "tags": ["fitness", "routine"]
+      "tags": [
+        "fitness",
+        "routine"
+      ]
     },
     {
       "id": "4",
@@ -46,21 +56,12 @@
       "category": "work",
       "dueDate": "2026-01-05T17:00:00.000Z",
       "createdAt": "2026-01-04T09:00:00.000Z",
-      "updatedAt": "2026-01-04T09:00:00.000Z",
-      "tags": ["code-review", "urgent", "team"]
-    },
-    {
-      "id": "5",
-      "title": "Call Mom",
-      "description": "Weekly catch-up call",
-      "completed": true,
-      "priority": "high",
-      "category": "personal",
-      "dueDate": "2026-01-04T00:00:00.000Z",
-      "createdAt": "2026-01-01T12:00:00.000Z",
-      "updatedAt": "2026-01-04T19:30:00.000Z",
-      "completedAt": "2026-01-04T19:30:00.000Z",
-      "tags": ["family", "weekly"]
+      "updatedAt": "2026-01-05T12:13:15.916Z",
+      "tags": [
+        "code-review",
+        "urgent",
+        "team"
+      ]
     },
     {
       "id": "6",
@@ -72,7 +73,10 @@
       "dueDate": "2026-01-08T00:00:00.000Z",
       "createdAt": "2026-01-02T11:00:00.000Z",
       "updatedAt": "2026-01-02T11:00:00.000Z",
-      "tags": ["presentation", "quarterly-review"]
+      "tags": [
+        "presentation",
+        "quarterly-review"
+      ]
     },
     {
       "id": "7",
@@ -84,7 +88,10 @@
       "dueDate": "2026-01-07T00:00:00.000Z",
       "createdAt": "2026-01-03T20:00:00.000Z",
       "updatedAt": "2026-01-03T20:00:00.000Z",
-      "tags": ["reading", "self-improvement"]
+      "tags": [
+        "reading",
+        "self-improvement"
+      ]
     },
     {
       "id": "8",
@@ -96,32 +103,26 @@
       "dueDate": "2026-01-05T23:59:00.000Z",
       "createdAt": "2026-01-05T10:00:00.000Z",
       "updatedAt": "2026-01-05T10:00:00.000Z",
-      "tags": ["bug", "critical", "production"]
+      "tags": [
+        "bug",
+        "critical",
+        "production"
+      ]
     },
     {
       "id": "9",
       "title": "Plan Weekend Trip",
       "description": "Research destinations and book accommodation",
-      "completed": false,
+      "completed": true,
       "priority": "low",
       "category": "personal",
       "dueDate": "2026-01-10T00:00:00.000Z",
       "createdAt": "2026-01-04T16:00:00.000Z",
-      "updatedAt": "2026-01-04T16:00:00.000Z",
-      "tags": ["travel", "leisure"]
-    },
-    {
-      "id": "10",
-      "title": "Update Dependencies",
-      "description": "Update npm packages and test for breaking changes",
-      "completed": true,
-      "priority": "medium",
-      "category": "work",
-      "dueDate": "2026-01-03T00:00:00.000Z",
-      "createdAt": "2026-01-01T15:00:00.000Z",
-      "updatedAt": "2026-01-03T11:00:00.000Z",
-      "completedAt": "2026-01-03T11:00:00.000Z",
-      "tags": ["maintenance", "dependencies"]
+      "updatedAt": "2026-01-05T12:12:54.264Z",
+      "tags": [
+        "travel",
+        "leisure"
+      ]
     }
   ]
 }

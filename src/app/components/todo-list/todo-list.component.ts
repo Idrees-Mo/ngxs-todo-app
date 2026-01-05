@@ -9,7 +9,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Store, Select } from '@ngxs/store';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 import { TodoState } from '../../store/states/todo.state';
 import { FilterState } from '../../store/states/filter.state';
@@ -42,17 +42,19 @@ export class TodoListComponent implements OnInit {
   private store = inject(Store);
 
   // Observables from store
-  @Select(TodoState.getAllTodos) allTodos$!: Observable<Todo[]>;
-  @Select(FilterState.getFilteredTodos) filteredTodos$!: Observable<Todo[]>;
-  @Select(TodoState.getSelectedTodo) selectedTodo$!: Observable<Todo | null>;
-  @Select(TodoState.getLoading) loading$!: Observable<boolean>;
-  @Select(TodoState.getError) error$!: Observable<string | null>;
-  @Select(TodoState.getLastUpdated) lastUpdated$!: Observable<Date | null>;
-  @Select(TodoState.getCompletedCount) completedCount$!: Observable<number>;
-  @Select(FilterState.getFilter) filter$!: Observable<TodoFilter>;
-  @Select(UndoRedoState.canUndo) canUndo$!: Observable<boolean>;
-  @Select(UndoRedoState.canRedo) canRedo$!: Observable<boolean>;
-  @Select(UndoRedoState.getHistorySize) historySize$!: Observable<number>;
+  // @Select(TodoState.getAllTodos) allTodos$!: Observable<Todo[]>; // -- old way ---
+  allTodos$ = this.store.select(TodoState.getAllTodos);
+  filteredTodos$ = this.store.select(FilterState.getFilteredTodos);
+  selectedTodo$ = this.store.select(TodoState.getSelectedTodo);
+  loading$ = this.store.select(TodoState.getLoading);
+  error$ = this.store.select(TodoState.getError);
+  lastUpdated$ = this.store.select(TodoState.getLastUpdated);
+  completedCount$ = this.store.select(TodoState.getCompletedCount);
+  totalCount$ = this.store.select(TodoState.getTotalCount);
+  filter$ = this.store.select(FilterState.getFilter);
+  canUndo$ = this.store.select(UndoRedoState.canUndo);
+  canRedo$ = this.store.select(UndoRedoState.canRedo);
+  historySize$ = this.store.select(UndoRedoState.getHistorySize);
 
   ngOnInit() {
     // Load todos from JSON-Server
