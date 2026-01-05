@@ -55,8 +55,8 @@ export class TodoListComponent implements OnInit {
   @Select(UndoRedoState.getHistorySize) historySize$!: Observable<number>;
 
   ngOnInit() {
-    // NgxsStoragePlugin automatically restores state from localStorage
-    // so we don't need to load todos manually
+    // Load todos from JSON-Server
+    this.store.dispatch(new TodoActions.LoadTodos());
   }
 
   onAddTodo(todoData: any) {

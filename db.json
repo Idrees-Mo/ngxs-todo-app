@@ -1,0 +1,127 @@
+{
+  "todos": [
+    {
+      "id": "1",
+      "title": "Complete NgXS Tutorial",
+      "description": "Finish learning all NgXS concepts including state management, actions, and selectors",
+      "completed": false,
+      "priority": "high",
+      "category": "work",
+      "dueDate": "2026-01-10T00:00:00.000Z",
+      "createdAt": "2026-01-01T10:00:00.000Z",
+      "updatedAt": "2026-01-01T10:00:00.000Z",
+      "tags": ["learning", "angular", "state-management"]
+    },
+    {
+      "id": "2",
+      "title": "Buy Groceries",
+      "description": "Milk, eggs, bread, vegetables, and fruits",
+      "completed": false,
+      "priority": "medium",
+      "category": "shopping",
+      "dueDate": "2026-01-06T00:00:00.000Z",
+      "createdAt": "2026-01-02T14:30:00.000Z",
+      "updatedAt": "2026-01-02T14:30:00.000Z",
+      "tags": ["groceries", "weekly"]
+    },
+    {
+      "id": "3",
+      "title": "Gym Workout",
+      "description": "30 minutes cardio + strength training",
+      "completed": true,
+      "priority": "medium",
+      "category": "health",
+      "dueDate": "2026-01-05T00:00:00.000Z",
+      "createdAt": "2026-01-03T07:00:00.000Z",
+      "updatedAt": "2026-01-05T08:00:00.000Z",
+      "completedAt": "2026-01-05T08:00:00.000Z",
+      "tags": ["fitness", "routine"]
+    },
+    {
+      "id": "4",
+      "title": "Review Pull Requests",
+      "description": "Review and merge pending PRs from team members",
+      "completed": false,
+      "priority": "urgent",
+      "category": "work",
+      "dueDate": "2026-01-05T17:00:00.000Z",
+      "createdAt": "2026-01-04T09:00:00.000Z",
+      "updatedAt": "2026-01-04T09:00:00.000Z",
+      "tags": ["code-review", "urgent", "team"]
+    },
+    {
+      "id": "5",
+      "title": "Call Mom",
+      "description": "Weekly catch-up call",
+      "completed": true,
+      "priority": "high",
+      "category": "personal",
+      "dueDate": "2026-01-04T00:00:00.000Z",
+      "createdAt": "2026-01-01T12:00:00.000Z",
+      "updatedAt": "2026-01-04T19:30:00.000Z",
+      "completedAt": "2026-01-04T19:30:00.000Z",
+      "tags": ["family", "weekly"]
+    },
+    {
+      "id": "6",
+      "title": "Prepare Project Presentation",
+      "description": "Create slides and demo for quarterly review meeting",
+      "completed": false,
+      "priority": "high",
+      "category": "work",
+      "dueDate": "2026-01-08T00:00:00.000Z",
+      "createdAt": "2026-01-02T11:00:00.000Z",
+      "updatedAt": "2026-01-02T11:00:00.000Z",
+      "tags": ["presentation", "quarterly-review"]
+    },
+    {
+      "id": "7",
+      "title": "Read Book Chapter",
+      "description": "Read next chapter of 'Clean Code' by Robert Martin",
+      "completed": false,
+      "priority": "low",
+      "category": "personal",
+      "dueDate": "2026-01-07T00:00:00.000Z",
+      "createdAt": "2026-01-03T20:00:00.000Z",
+      "updatedAt": "2026-01-03T20:00:00.000Z",
+      "tags": ["reading", "self-improvement"]
+    },
+    {
+      "id": "8",
+      "title": "Fix Bug #1234",
+      "description": "Critical bug in production affecting user login",
+      "completed": false,
+      "priority": "urgent",
+      "category": "work",
+      "dueDate": "2026-01-05T23:59:00.000Z",
+      "createdAt": "2026-01-05T10:00:00.000Z",
+      "updatedAt": "2026-01-05T10:00:00.000Z",
+      "tags": ["bug", "critical", "production"]
+    },
+    {
+      "id": "9",
+      "title": "Plan Weekend Trip",
+      "description": "Research destinations and book accommodation",
+      "completed": false,
+      "priority": "low",
+      "category": "personal",
+      "dueDate": "2026-01-10T00:00:00.000Z",
+      "createdAt": "2026-01-04T16:00:00.000Z",
+      "updatedAt": "2026-01-04T16:00:00.000Z",
+      "tags": ["travel", "leisure"]
+    },
+    {
+      "id": "10",
+      "title": "Update Dependencies",
+      "description": "Update npm packages and test for breaking changes",
+      "completed": true,
+      "priority": "medium",
+      "category": "work",
+      "dueDate": "2026-01-03T00:00:00.000Z",
+      "createdAt": "2026-01-01T15:00:00.000Z",
+      "updatedAt": "2026-01-03T11:00:00.000Z",
+      "completedAt": "2026-01-03T11:00:00.000Z",
+      "tags": ["maintenance", "dependencies"]
+    }
+  ]
+}

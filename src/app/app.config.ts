@@ -1,5 +1,5 @@
 /**
- * APP CONFIG - NgXS Setup with Official Plugins
+ * APP CONFIG - NgXS Setup with Official Plugins + JSON-Server
  *
  * This is where we configure the entire NgXS store and its plugins.
  *
@@ -7,27 +7,29 @@
  * 1. NgxsModule - Core store
  * 2. NgxsLoggerPlugin - Logs all actions and state changes (dev only)
  * 3. NgxsReduxDevtoolsPlugin - Redux DevTools integration (dev only)
- * 4. NgxsStoragePlugin - Persist state to localStorage/sessionStorage
- * 5. Custom LocalStoragePlugin - Our custom persistence plugin
+ *
+ * Note: Storage plugin is disabled since we're using JSON-Server for persistence
  */
 
 import { ApplicationConfig, provideZoneChangeDetection, isDevMode } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideStore } from '@ngxs/store';
 import { withNgxsLoggerPlugin } from '@ngxs/logger-plugin';
 import { withNgxsReduxDevtoolsPlugin } from '@ngxs/devtools-plugin';
-import { withNgxsStoragePlugin } from '@ngxs/storage-plugin';
 
 import { routes } from './app.routes';
 import { TodoState } from './store/states/todo.state';
 import { FilterState } from './store/states/filter.state';
 import { UndoRedoState } from './store/states/undo-redo.state';
-import { LocalStoragePlugin } from './store/plugins/local-storage.plugin';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
+
+    // HTTP Client for API calls to JSON-Server
+    provideHttpClient(withFetch()),
 
     // NgXS Store Configuration
     provideStore(
@@ -64,16 +66,12 @@ export const appConfig: ApplicationConfig = {
         disabled: !isDevMode(),
         maxAge: 25, // Keep last 25 state changes
         name: 'NgXS Todo App',
-      }),
-
-      // Storage Plugin - Official persistence plugin
-      withNgxsStoragePlugin({
-        // Which state slices to persist
-        keys: ['todos'], // Persist entire todos state
       })
-    ),
 
-    // Custom plugins
-    LocalStoragePlugin,
+      // Storage Plugin disabled - using JSON-Server instead
+      // withNgxsStoragePlugin({
+      //   keys: ['todos'],
+      // })
+    ),
   ],
 };
