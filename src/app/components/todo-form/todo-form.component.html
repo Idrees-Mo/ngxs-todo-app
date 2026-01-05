@@ -1,0 +1,102 @@
+<div class="todo-form-container">
+  <h2>➕ Add New Todo</h2>
+
+  <form (ngSubmit)="onSubmit()" #todoForm="ngForm" class="todo-form">
+    <!-- Title -->
+    <div class="form-group">
+      <label for="title">Title *</label>
+      <input
+        id="title"
+        type="text"
+        [(ngModel)]="formData.title"
+        name="title"
+        placeholder="Enter todo title..."
+        required
+        minlength="3"
+        #title="ngModel"
+        class="form-control"
+        [class.invalid]="title.invalid && title.touched"
+      />
+      <div *ngIf="title.invalid && title.touched" class="error-message">
+        Title is required (min 3 characters)
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea
+        id="description"
+        [(ngModel)]="formData.description"
+        name="description"
+        placeholder="Add more details..."
+        rows="3"
+        class="form-control"
+      ></textarea>
+    </div>
+
+    <!-- Priority and Category Row -->
+    <div class="form-row">
+      <div class="form-group">
+        <label for="priority">Priority</label>
+        <select id="priority" [(ngModel)]="formData.priority" name="priority" class="form-control">
+          <option [value]="TodoPriority.LOW">🟢 Low</option>
+          <option [value]="TodoPriority.MEDIUM">🟡 Medium</option>
+          <option [value]="TodoPriority.HIGH">🔴 High</option>
+          <option [value]="TodoPriority.URGENT">🔥 Urgent</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" [(ngModel)]="formData.category" name="category" class="form-control">
+          <option [value]="TodoCategory.WORK">💼 Work</option>
+          <option [value]="TodoCategory.PERSONAL">👤 Personal</option>
+          <option [value]="TodoCategory.SHOPPING">🛒 Shopping</option>
+          <option [value]="TodoCategory.HEALTH">💪 Health</option>
+          <option [value]="TodoCategory.OTHER">📌 Other</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Due Date -->
+    <div class="form-group">
+      <label for="dueDate">Due Date</label>
+      <input
+        id="dueDate"
+        type="date"
+        [(ngModel)]="formData.dueDate"
+        name="dueDate"
+        [min]="today"
+        class="form-control"
+      />
+    </div>
+
+    <!-- Tags -->
+    <div class="form-group">
+      <label for="tags">Tags (comma separated)</label>
+      <input
+        id="tags"
+        type="text"
+        [(ngModel)]="tagsInput"
+        name="tags"
+        placeholder="urgent, important, review..."
+        class="form-control"
+      />
+      <div *ngIf="parsedTags.length" class="tags-preview">
+        <span *ngFor="let tag of parsedTags" class="tag"> #{{ tag }} </span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="form-actions">
+      <button type="submit" [disabled]="todoForm.invalid" class="btn btn-primary">
+        ➕ Add Todo
+      </button>
+      <button type="button" (click)="resetForm()" class="btn btn-secondary">🔄 Reset</button>
+    </div>
+
+    <!-- Form Status -->
+    <div *ngIf="showSuccess" class="success-message">✅ Todo added successfully!</div>
+  </form>
+</div>

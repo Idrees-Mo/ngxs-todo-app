@@ -72,8 +72,10 @@ export class TodoState implements NgxsOnInit, NgxsAfterBootstrap {
   ngxsOnInit(ctx: StateContext<TodoStateModel>) {
     console.log('TodoState initialized');
 
-    // Load todos from service on init
-    ctx.dispatch(new TodoActions.LoadTodos());
+    // Note: NgxsStoragePlugin automatically restores state from localStorage
+    // so we don't need to load todos here
+    // Uncomment below if you want to load from an API:
+    // ctx.dispatch(new TodoActions.LoadTodos());
   }
 
   /**

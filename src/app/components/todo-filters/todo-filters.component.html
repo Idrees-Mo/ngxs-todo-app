@@ -1,0 +1,157 @@
+<div class="filters-container">
+  <div class="filters-header">
+    <h3>🔍 Filters</h3>
+    <button *ngIf="hasActiveFilters()" (click)="clearAll()" class="btn-link">Clear All</button>
+  </div>
+
+  <div class="filters-grid">
+    <!-- Status Filter -->
+    <div class="filter-group">
+      <label>Status</label>
+      <div class="button-group">
+        <button
+          (click)="updateFilter({ status: undefined })"
+          [class.active]="!filter?.status"
+          class="filter-btn"
+        >
+          All
+        </button>
+        <button
+          (click)="updateFilter({ status: 'active' })"
+          [class.active]="filter?.status === 'active'"
+          class="filter-btn"
+        >
+          ⭕ Active
+        </button>
+        <button
+          (click)="updateFilter({ status: 'completed' })"
+          [class.active]="filter?.status === 'completed'"
+          class="filter-btn"
+        >
+          ✅ Completed
+        </button>
+      </div>
+    </div>
+
+    <!-- Priority Filter -->
+    <div class="filter-group">
+      <label>Priority</label>
+      <select
+        [ngModel]="filter?.priority || ''"
+        (ngModelChange)="updateFilter({ priority: $event || undefined })"
+        class="filter-select"
+      >
+        <option value="">All Priorities</option>
+        <option [value]="TodoPriority.HIGH">🔴 High</option>
+        <option [value]="TodoPriority.MEDIUM">🟡 Medium</option>
+        <option [value]="TodoPriority.LOW">🟢 Low</option>
+        <option [value]="TodoPriority.URGENT">🔥 Urgent</option>
+      </select>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="filter-group">
+      <label>Category</label>
+      <select
+        [ngModel]="filter?.category || ''"
+        (ngModelChange)="updateFilter({ category: $event || undefined })"
+        class="filter-select"
+      >
+        <option value="">All Categories</option>
+        <option [value]="TodoCategory.WORK">💼 Work</option>
+        <option [value]="TodoCategory.PERSONAL">👤 Personal</option>
+        <option [value]="TodoCategory.SHOPPING">🛒 Shopping</option>
+        <option [value]="TodoCategory.HEALTH">💪 Health</option>
+        <option [value]="TodoCategory.OTHER">📌 Other</option>
+      </select>
+    </div>
+
+    <!-- Search Filter -->
+    <div class="filter-group">
+      <label>Search</label>
+      <input
+        type="text"
+        [ngModel]="filter?.searchTerm || ''"
+        (ngModelChange)="updateFilter({ searchTerm: $event || undefined })"
+        placeholder="Search todos..."
+        class="filter-input"
+      />
+    </div>
+
+    <!-- Due Date Filter -->
+    <div class="filter-group">
+      <label>Due Date</label>
+      <div class="button-group">
+        <button
+          (click)="updateFilter({ dueDate: undefined })"
+          [class.active]="!filter?.dueDate"
+          class="filter-btn"
+        >
+          All
+        </button>
+        <button
+          (click)="updateFilter({ dueDate: 'overdue' })"
+          [class.active]="filter?.dueDate === 'overdue'"
+          class="filter-btn"
+        >
+          ⚠️ Overdue
+        </button>
+        <button
+          (click)="updateFilter({ dueDate: 'today' })"
+          [class.active]="filter?.dueDate === 'today'"
+          class="filter-btn"
+        >
+          📅 Today
+        </button>
+        <button
+          (click)="updateFilter({ dueDate: 'week' })"
+          [class.active]="filter?.dueDate === 'week'"
+          class="filter-btn"
+        >
+          📆 This Week
+        </button>
+      </div>
+    </div>
+
+    <!-- Tag Filter -->
+    <div class="filter-group">
+      <label>Tags</label>
+      <input
+        type="text"
+        [ngModel]="tagsInput"
+        (ngModelChange)="onTagsChange($event)"
+        placeholder="Filter by tags..."
+        class="filter-input"
+      />
+    </div>
+  </div>
+
+  <!-- Active Filters Summary -->
+  <div *ngIf="hasActiveFilters() && filter" class="active-filters">
+    <strong>Active Filters:</strong>
+    <span *ngIf="filter.status" class="filter-badge">
+      Status: {{ filter!.status }}
+      <button (click)="updateFilter({ status: undefined })">×</button>
+    </span>
+    <span *ngIf="filter.priority" class="filter-badge">
+      Priority: {{ filter!.priority }}
+      <button (click)="updateFilter({ priority: undefined })">×</button>
+    </span>
+    <span *ngIf="filter.category" class="filter-badge">
+      Category: {{ filter!.category }}
+      <button (click)="updateFilter({ category: undefined })">×</button>
+    </span>
+    <span *ngIf="filter.searchTerm" class="filter-badge">
+      Search: "{{ filter!.searchTerm }}"
+      <button (click)="updateFilter({ searchTerm: undefined })">×</button>
+    </span>
+    <span *ngIf="filter.dueDate" class="filter-badge">
+      Due: {{ filter!.dueDate }}
+      <button (click)="updateFilter({ dueDate: undefined })">×</button>
+    </span>
+    <span *ngIf="filter.tags && filter.tags.length" class="filter-badge">
+      Tags: {{ filter!.tags!.join(', ') }}
+      <button (click)="updateFilter({ tags: undefined }); tagsInput = ''">×</button>
+    </span>
+  </div>
+</div>

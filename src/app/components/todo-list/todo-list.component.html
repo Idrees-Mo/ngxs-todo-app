@@ -1,0 +1,106 @@
+<div class="todo-app">
+  <header class="app-header">
+    <h1>📝 NgXS Todo App</h1>
+    <p class="subtitle">Complete State Management Demo</p>
+  </header>
+
+  <!-- Statistics -->
+  <app-todo-stats></app-todo-stats>
+
+  <!-- Add Todo Form -->
+  <app-todo-form (addTodo)="onAddTodo($event)"></app-todo-form>
+
+  <!-- Filters -->
+  <app-todo-filters
+    [filter]="filter$ | async"
+    (filterChange)="onFilterChange($event)"
+    (clearFilter)="onClearFilter()"
+  >
+  </app-todo-filters>
+
+  <!-- Undo/Redo Controls -->
+  <div class="undo-redo-controls">
+    <button
+      (click)="undo()"
+      [disabled]="!(canUndo$ | async)"
+      class="btn btn-secondary"
+      title="Undo (Ctrl+Z)"
+    >
+      ↶ Undo
+    </button>
+    <button
+      (click)="redo()"
+      [disabled]="!(canRedo$ | async)"
+      class="btn btn-secondary"
+      title="Redo (Ctrl+Y)"
+    >
+      ↷ Redo
+    </button>
+    <span class="history-info">History: {{ historySize$ | async }}</span>
+    <button (click)="clearHistory()" class="btn btn-link" title="Clear history">
+      Clear History
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading$ | async" class="loading">
+    <div class="spinner"></div>
+    <p>Loading todos...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error$ | async as error" class="error">⚠️ {{ error }}</div>
+
+  <!-- Todo List -->
+  <div class="todo-list" *ngIf="!(loading$ | async)">
+    <div class="list-header">
+      <h2>
+        {{ (filteredTodos$ | async)?.length || 0 }}
+        {{ (filteredTodos$ | async)?.length === 1 ? 'Todo' : 'Todos' }}
+      </h2>
+      <button
+        *ngIf="completedCount$ | async"
+        (click)="removeCompleted()"
+        class="btn btn-danger btn-sm"
+      >
+        Clear Completed ({{ completedCount$ | async }})
+      </button>
+    </div>
+
+    <div *ngIf="(filteredTodos$ | async)?.length === 0" class="empty-state">
+      <div class="empty-icon">📭</div>
+      <p>No todos found</p>
+      <small>Add a new todo to get started!</small>
+    </div>
+
+    <div class="todos">
+      <app-todo-item
+        *ngFor="let todo of filteredTodos$ | async; trackBy: trackByTodoId"
+        [todo]="todo"
+        [selected]="(selectedTodo$ | async)?.id === todo.id"
+        (toggle)="onToggle($event)"
+        (delete)="onDelete($event)"
+        (edit)="onEdit($event)"
+        (select)="onSelect($event)"
+        (duplicate)="onDuplicate($event)"
+        (priorityChange)="onPriorityChange($event)"
+      >
+      </app-todo-item>
+    </div>
+  </div>
+
+  <!-- Bulk Actions -->
+  <div class="bulk-actions" *ngIf="(allTodos$ | async)?.length">
+    <button (click)="resetState()" class="btn btn-danger">🔄 Reset All</button>
+    <button (click)="loadTodos()" class="btn btn-secondary">↻ Reload</button>
+  </div>
+
+  <!-- Footer Info -->
+  <footer class="app-footer">
+    <small>Last updated: {{ lastUpdated$ | async | date : 'short' }}</small>
+    <small>
+      Built with NgXS + Angular •
+      <a href="#" (click)="showDevTools($event)">Open DevTools</a>
+    </small>
+  </footer>
+</div>

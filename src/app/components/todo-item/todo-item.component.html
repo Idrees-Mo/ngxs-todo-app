@@ -1,0 +1,91 @@
+<div
+  class="todo-item"
+  [class.completed]="todo.completed"
+  [class.selected]="selected"
+  [class.overdue]="isOverdue()"
+  [class.priority-high]="
+    todo.priority === TodoPriority.HIGH || todo.priority === TodoPriority.URGENT
+  "
+  [class.priority-medium]="todo.priority === TodoPriority.MEDIUM"
+  (click)="select.emit(todo.id)"
+>
+  <!-- Checkbox and Title -->
+  <div class="todo-main">
+    <input
+      type="checkbox"
+      [checked]="todo.completed"
+      (click)="$event.stopPropagation()"
+      (change)="toggle.emit(todo.id)"
+      class="todo-checkbox"
+    />
+
+    <div class="todo-content">
+      <div class="todo-title-row">
+        <h3 [class.completed-text]="todo.completed">{{ todo.title }}</h3>
+        <span class="priority-badge" [class]="'priority-' + todo.priority">
+          {{ priorityIcon(todo.priority) }} {{ todo.priority }}
+        </span>
+      </div>
+
+      <p *ngIf="todo.description" class="todo-description">
+        {{ todo.description }}
+      </p>
+
+      <!-- Metadata -->
+      <div class="todo-meta">
+        <span class="category-badge"> {{ categoryIcon(todo.category) }} {{ todo.category }} </span>
+
+        <span *ngIf="todo.dueDate" class="due-date" [class.overdue]="isOverdue()">
+          📅 {{ todo.dueDate | date : 'MMM d, y' }}
+          <span *ngIf="isOverdue()" class="overdue-label">(Overdue!)</span>
+        </span>
+
+        <span *ngIf="todo.tags.length" class="tags">
+          <span *ngFor="let tag of todo.tags" class="tag"> #{{ tag }} </span>
+        </span>
+      </div>
+
+      <div class="todo-timestamps">
+        <small>Created: {{ todo.createdAt | date : 'short' }}</small>
+        <small *ngIf="todo.updatedAt">• Updated: {{ todo.updatedAt | date : 'short' }}</small>
+        <small *ngIf="todo.completed && todo.completedAt">
+          • Completed: {{ todo.completedAt | date : 'short' }}
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="todo-actions" (click)="$event.stopPropagation()">
+    <button (click)="toggleEdit()" class="btn-icon" title="Edit" [class.active]="editing">
+      ✏️
+    </button>
+
+    <button (click)="duplicate.emit(todo.id)" class="btn-icon" title="Duplicate">📋</button>
+
+    <button (click)="delete.emit(todo.id)" class="btn-icon btn-danger" title="Delete">🗑️</button>
+  </div>
+
+  <!-- Inline Edit Form -->
+  <div *ngIf="editing" class="edit-form" (click)="$event.stopPropagation()">
+    <input
+      [(ngModel)]="editTitle"
+      placeholder="Title"
+      class="edit-input"
+      (keyup.enter)="saveEdit()"
+      (keyup.escape)="cancelEdit()"
+    />
+
+    <textarea
+      [(ngModel)]="editDescription"
+      placeholder="Description"
+      class="edit-textarea"
+      rows="2"
+    ></textarea>
+
+    <div class="edit-actions">
+      <button (click)="saveEdit()" class="btn btn-primary btn-sm">Save</button>
+      <button (click)="cancelEdit()" class="btn btn-secondary btn-sm">Cancel</button>
+    </div>
+  </div>
+</div>

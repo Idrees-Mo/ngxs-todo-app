@@ -1,0 +1,70 @@
+<div class="stats-container">
+  <h2>📊 Statistics</h2>
+
+  <div class="stats-grid" *ngIf="stats$ | async as stats">
+    <!-- Total Todos -->
+    <div class="stat-card">
+      <div class="stat-icon">📝</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-label">Total Todos</div>
+      </div>
+    </div>
+
+    <!-- Completed -->
+    <div class="stat-card completed">
+      <div class="stat-icon">✅</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.completed }}</div>
+        <div class="stat-label">Completed</div>
+        <div class="stat-percentage" *ngIf="stats.total > 0">
+          {{ getPercentage(stats.completed, stats.total) }}%
+        </div>
+      </div>
+    </div>
+
+    <!-- Active -->
+    <div class="stat-card active">
+      <div class="stat-icon">⭕</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.active }}</div>
+        <div class="stat-label">Active</div>
+        <div class="stat-percentage" *ngIf="stats.total > 0">
+          {{ getPercentage(stats.active, stats.total) }}%
+        </div>
+      </div>
+    </div>
+
+    <!-- Overdue -->
+    <div class="stat-card overdue" *ngIf="stats.overdue > 0">
+      <div class="stat-icon">⚠️</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.overdue }}</div>
+        <div class="stat-label">Overdue</div>
+      </div>
+    </div>
+
+    <!-- High Priority -->
+    <div class="stat-card priority" *ngIf="stats.highPriority > 0">
+      <div class="stat-icon">🔴</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.highPriority }}</div>
+        <div class="stat-label">High Priority</div>
+      </div>
+    </div>
+
+    <!-- Completion Rate Progress Bar -->
+    <div class="stat-card progress-card" *ngIf="stats.total > 0">
+      <div class="stat-content">
+        <div class="stat-label">Completion Rate</div>
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            [style.width.%]="getPercentage(stats.completed, stats.total)"
+          ></div>
+        </div>
+        <div class="stat-value">{{ getPercentage(stats.completed, stats.total) }}%</div>
+      </div>
+    </div>
+  </div>
+</div>

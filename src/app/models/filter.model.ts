@@ -5,12 +5,12 @@ import { TodoCategory, TodoPriority } from './todo.model';
  * Used to narrow down the todo list based on various attributes
  */
 export interface TodoFilter {
-  searchTerm: string; // Text search across title and description
-  category: TodoCategory | 'all'; // Filter by category
-  priority: TodoPriority | 'all'; // Filter by priority level
-  status: 'all' | 'completed' | 'pending'; // Filter by completion status
-  dueDate: 'all' | 'today' | 'week' | 'overdue'; // Filter by due date range
-  tags: string[]; // Filter by tags (todos must have at least one matching tag)
+  searchTerm?: string; // Text search across title and description
+  category?: TodoCategory | 'all'; // Filter by category
+  priority?: TodoPriority | 'all'; // Filter by priority level
+  status?: 'all' | 'completed' | 'active' | 'pending'; // Filter by completion status
+  dueDate?: 'all' | 'today' | 'week' | 'overdue'; // Filter by due date range
+  tags?: string[]; // Filter by tags (todos must have at least one matching tag)
 }
 
 /**

@@ -35,6 +35,7 @@ export interface Todo {
   dueDate?: Date; // Optional due date
   createdAt: Date; // Creation timestamp
   updatedAt: Date; // Last update timestamp
+  completedAt?: Date; // Completion timestamp
   tags: string[]; // Custom tags for flexible organization
 }
 

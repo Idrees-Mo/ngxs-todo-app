@@ -91,14 +91,19 @@ export class FilterState {
         return false;
       }
 
-      // Status filter (completed/pending)
+      // Status filter (completed/pending/active)
       if (filter.status !== 'all') {
         if (filter.status === 'completed' && !todo.completed) return false;
-        if (filter.status === 'pending' && todo.completed) return false;
+        if ((filter.status === 'pending' || filter.status === 'active') && todo.completed)
+          return false;
       }
 
       // Tags filter - todo must have at least one matching tag
-      if (filter.tags.length > 0 && !filter.tags.some((tag) => todo.tags.includes(tag))) {
+      if (
+        filter.tags &&
+        filter.tags.length > 0 &&
+        !filter.tags.some((tag) => todo.tags.includes(tag))
+      ) {
         return false;
       }
 
@@ -203,7 +208,7 @@ export class FilterState {
   @Action(FilterActions.AddTagFilter)
   addTagFilter(ctx: StateContext<FilterStateModel>, action: FilterActions.AddTagFilter) {
     const state = ctx.getState();
-    const tags = [...state.filter.tags];
+    const tags = [...(state.filter.tags || [])];
 
     if (!tags.includes(action.payload)) {
       tags.push(action.payload);
@@ -219,7 +224,7 @@ export class FilterState {
   @Action(FilterActions.RemoveTagFilter)
   removeTagFilter(ctx: StateContext<FilterStateModel>, action: FilterActions.RemoveTagFilter) {
     const state = ctx.getState();
-    const tags = state.filter.tags.filter((tag) => tag !== action.payload);
+    const tags = (state.filter.tags || []).filter((tag) => tag !== action.payload);
 
     ctx.patchState({
       filter: { ...state.filter, tags },
