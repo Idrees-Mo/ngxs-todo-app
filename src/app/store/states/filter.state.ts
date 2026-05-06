@@ -12,7 +12,7 @@ import { State, Action, StateContext, Selector } from '@ngxs/store';
 import { Injectable } from '@angular/core';
 import { FilterStateModel, TodoFilter } from '../../models/filter.model';
 import * as FilterActions from '../actions/filter.actions';
-import { Todo, TodoPriority } from '../../models/todo.model';
+import { Todo, TodoPriority, TodoStateModel } from '../../models/todo.model';
 import { TodoState } from './todo.state';
 
 @State<FilterStateModel>({
@@ -66,7 +66,7 @@ export class FilterState {
    * 3. Reusable across multiple components
    */
   @Selector([FilterState, TodoState])
-  static getFilteredTodos(filterState: FilterStateModel, todoState: any) {
+  static getFilteredTodos(filterState: FilterStateModel, todoState: TodoStateModel) {
     const todos = todoState.todos || [];
     const { filter, sortBy, sortOrder } = filterState;
 
